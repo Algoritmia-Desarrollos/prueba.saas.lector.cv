@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Búsquedas - Selecta CV</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100">
+  <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="text-4xl font-bold text-gray-900">¡Bienvenido a Selecta CV!</h1>
+    <p class="mt-4 text-lg text-gray-600">Aquí se mostrará tu panel principal de búsquedas laborales.</p>
+    <p class="mt-2 text-gray-600">Tu plan actual es: <strong id="plan-actual" class="text-indigo-600">Cargando...</strong></p>
+    <a href="/planes.html" class="mt-6 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg">
+        Ver o Cambiar mi Plan
+    </a>
+  </main>
+
+  <script type="module">
+    import { supabase } from './src/lib/supabaseClient.js';
+    
+    document.addEventListener('DOMContentLoaded', async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+            window.location.href = '/login.html';
+            return;
+        }
+
+        const { data: profile } = await supabase
+            .from('app_saas_users')
+            .select('subscription_plan')
+            .eq('id', user.id)
+            .single();
+            
+        const planDisplay = document.getElementById('plan-actual');
+        if (profile && planDisplay) {
+            planDisplay.textContent = profile.subscription_plan.charAt(0).toUpperCase() + profile.subscription_plan.slice(1);
+        }
+    });
+  </script>
+</body>
+</html>
